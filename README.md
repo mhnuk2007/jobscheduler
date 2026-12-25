@@ -5,7 +5,7 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-blue)
 ![Docker](https://img.shields.io/badge/Docker-containerized-blue)
 
-A distributed job scheduler built with Spring Boot. Jobs are claimed and executed exactly once across horizontally scaled worker replicas using PostgreSQL row-level locking (`SELECT ... FOR UPDATE SKIP LOCKED`) — no external lock service, no leader election.
+A distributed job scheduler built with Spring Boot. Jobs are claimed exactly once across horizontally scaled worker replicas using PostgreSQL row-level locking (`SELECT ... FOR UPDATE SKIP LOCKED`) — no external lock service, no leader election. Execution is at-least-once: failed callbacks retry with exponential backoff and can be replayed from the dead-letter state, so callback endpoints should be idempotent.
 
 See [`problemstatement.md`](./problemstatement.md), [`functionalrequirements.md`](./functionalrequirements.md), and [`plan.md`](./plan.md) for the full design spec and build plan.
 
@@ -13,7 +13,7 @@ See [`problemstatement.md`](./problemstatement.md), [`functionalrequirements.md`
 
 - One-off jobs, executed at or after a target time
 - Recurring jobs on a cron schedule (6-field, Spring `CronExpression` format — seconds included)
-- Exactly-once execution across concurrent worker instances
+- Exactly-once claiming across concurrent worker instances (at-least-once execution)
 - HTTP callback execution with per-attempt outcome recording
 - Exponential backoff retries
 - Automatic dead-lettering after retries are exhausted, with manual replay
@@ -209,6 +209,7 @@ Proven with both automated tests and real, manual end-to-end sessions against a 
 
 ## Roadmap
 
+- Lease-based crash recovery: today a worker that dies mid-execution can leave a job claimed with no automatic reclaim
 - Prometheus metrics
 - Kubernetes deployment, Terraform infrastructure
 
@@ -220,3 +221,7 @@ Default local connection:
 ```
 jdbc:postgresql://localhost:5433/job_scheduler
 ```
+
+## License
+
+Licensed under the [Apache License, Version 2.0](LICENSE).
