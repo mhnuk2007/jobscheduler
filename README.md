@@ -225,3 +225,7 @@ jdbc:postgresql://localhost:5433/job_scheduler
 ## License
 
 Licensed under the [Apache License, Version 2.0](LICENSE).
+
+---
+
+**Mohan Lal** · [Portfolio](https://mhnuk2007.tech/) · [LinkedIn](https://www.linkedin.com/in/mhnuk2007/) · [GitHub Profile](https://github.com/mhnuk2007)
